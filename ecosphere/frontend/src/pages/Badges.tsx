@@ -1,8 +1,10 @@
 import { useState, useMemo } from 'react';
-import { Search, Award, Lock, Star } from 'lucide-react';
+import { Search, Award, Star } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useAppState } from '@/contexts/AppStateContext';
 import { badges } from '@/mock/badges';
 
-const levelConfig = {
+const levelConfig: Record<string, { class: string; color: string; ring: string; gradient: string }> = {
   bronze: { class: 'esg-badge-bronze', color: 'text-amber-600', ring: 'ring-amber-200', gradient: 'from-amber-100 to-amber-50' },
   silver: { class: 'esg-badge-silver', color: 'text-gray-500', ring: 'ring-gray-200', gradient: 'from-gray-100 to-gray-50' },
   gold: { class: 'esg-badge-gold', color: 'text-yellow-600', ring: 'ring-yellow-200', gradient: 'from-yellow-100 to-yellow-50' },
@@ -10,27 +12,33 @@ const levelConfig = {
   diamond: { class: 'esg-badge-diamond', color: 'text-purple-600', ring: 'ring-purple-200', gradient: 'from-purple-100 to-purple-50' },
 };
 
-const categoryConfig = {
+const categoryConfig: Record<string, string> = {
   environmental: 'bg-emerald-50 text-emerald-600',
   social: 'bg-blue-50 text-blue-600',
   governance: 'bg-violet-50 text-violet-600',
 };
 
 export default function BadgesPage() {
+  const { user } = useAuth();
+  const { ownedBadges } = useAppState();
+
   const [search, setSearch] = useState('');
   const [levelFilter, setLevelFilter] = useState<string>('all');
-  const [showEarned, setShowEarned] = useState<boolean | null>(null);
+  const [earnedFilter, setEarnedFilter] = useState<'all' | 'earned' | 'locked'>('all');
+
+  const isEarned = (name: string) => ownedBadges.includes(name);
+
+  const earnedCount = useMemo(() => badges.filter((b) => isEarned(b.name)).length, [ownedBadges]);
 
   const filtered = useMemo(() => {
     return badges.filter((b) => {
       const matchSearch = b.name.toLowerCase().includes(search.toLowerCase());
       const matchLevel = levelFilter === 'all' || b.level === levelFilter;
-      const matchEarned = showEarned === null || b.earned === showEarned;
+      const earned = isEarned(b.name);
+      const matchEarned = earnedFilter === 'all' || (earnedFilter === 'earned' && earned) || (earnedFilter === 'locked' && !earned);
       return matchSearch && matchLevel && matchEarned;
     });
-  }, [search, levelFilter, showEarned]);
-
-  const earnedCount = badges.filter((b) => b.earned).length;
+  }, [search, levelFilter, earnedFilter, ownedBadges]);
 
   return (
     <div className="space-y-6">
@@ -49,7 +57,8 @@ export default function BadgesPage() {
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input type="text" placeholder="Search badges..." value={search} onChange={(e) => setSearch(e.target.value)} className="esg-search-input" />
+          <input type="text" placeholder="Search badges..." value={search}
+            onChange={(e) => setSearch(e.target.value)} className="esg-search-input" />
         </div>
         <div className="flex gap-2 flex-wrap">
           {(['all', 'bronze', 'silver', 'gold', 'platinum', 'diamond'] as const).map((l) => (
@@ -62,35 +71,32 @@ export default function BadgesPage() {
       </div>
 
       <div className="flex gap-2">
-        <button onClick={() => setShowEarned(null)}
-          className={showEarned === null ? 'esg-filter-btn-active' : 'esg-filter-btn'}>All</button>
-        <button onClick={() => setShowEarned(true)}
-          className={showEarned === true ? 'esg-filter-btn-active' : 'esg-filter-btn'}>Earned</button>
-        <button onClick={() => setShowEarned(false)}
-          className={showEarned === false ? 'esg-filter-btn-active' : 'esg-filter-btn'}>Locked</button>
+        <button onClick={() => setEarnedFilter('all')}
+          className={earnedFilter === 'all' ? 'esg-filter-btn-active' : 'esg-filter-btn'}>All</button>
+        <button onClick={() => setEarnedFilter('earned')}
+          className={earnedFilter === 'earned' ? 'esg-filter-btn-active' : 'esg-filter-btn'}>Earned</button>
+        <button onClick={() => setEarnedFilter('locked')}
+          className={earnedFilter === 'locked' ? 'esg-filter-btn-active' : 'esg-filter-btn'}>Locked</button>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
         {filtered.map((badge) => {
           const level = levelConfig[badge.level];
+          const earned = isEarned(badge.name);
           return (
-            <div key={badge.id} className={`esg-card p-6 text-center relative overflow-hidden transition-all duration-300 hover:shadow-lg ${
-              !badge.earned ? 'opacity-60 hover:opacity-80' : ''
-            }`}>
-              {badge.earned && (
+            <div key={badge.id}
+              className={`esg-card p-6 text-center relative overflow-hidden transition-all duration-300 hover:shadow-lg ${
+                !earned ? 'opacity-60 hover:opacity-80' : 'animate-in fade-in'
+              }`}>
+              {earned && (
                 <div className="absolute top-3 right-3">
-                  <div className="w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center">
+                  <div className="w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center animate-in zoom-in">
                     <Star className="w-3 h-3 text-white fill-white" />
                   </div>
                 </div>
               )}
-              {!badge.earned && (
-                <div className="absolute top-3 right-3">
-                  <Lock className="w-4 h-4 text-gray-400" />
-                </div>
-              )}
 
-              <div className={`w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br ${level.gradient} flex items-center justify-center text-4xl mb-4 ring-2 ${level.ring}`}>
+              <div className={`w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br ${level.gradient} flex items-center justify-center text-4xl mb-4 ring-2 ${level.ring} ${earned ? 'animate-in zoom-in' : ''}`}>
                 {badge.icon}
               </div>
 
@@ -98,12 +104,8 @@ export default function BadgesPage() {
               <p className="text-xs text-gray-500 line-clamp-2 mb-3">{badge.description}</p>
 
               <div className="flex justify-center gap-2 mb-3">
-                <span className={`px-2 py-0.5 rounded-lg text-xs font-medium ${level.class} capitalize`}>
-                  {badge.level}
-                </span>
-                <span className={`px-2 py-0.5 rounded-lg text-xs font-medium ${categoryConfig[badge.category]}`}>
-                  {badge.category}
-                </span>
+                <span className={`px-2 py-0.5 rounded-lg text-xs font-medium ${level.class} capitalize`}>{badge.level}</span>
+                <span className={`px-2 py-0.5 rounded-lg text-xs font-medium ${categoryConfig[badge.category] || 'bg-gray-100 text-gray-600'}`}>{badge.category}</span>
               </div>
 
               <div className="text-xs text-gray-500 space-y-1">
@@ -111,12 +113,11 @@ export default function BadgesPage() {
                 <p>{badge.pointsRequired} points required</p>
               </div>
 
-              {badge.earned && badge.earnedDate && (
-                <p className="text-[11px] text-emerald-600 mt-2 font-medium">Earned on {badge.earnedDate}</p>
+              {earned && (
+                <p className="text-xs text-emerald-600 mt-2 font-medium">Earned</p>
               )}
-
-              {!badge.earned && (
-                <p className="text-[11px] text-gray-400 mt-2">{badge.criteria}</p>
+              {!earned && (
+                <p className="text-xs text-gray-400 mt-2">{badge.criteria}</p>
               )}
             </div>
           );

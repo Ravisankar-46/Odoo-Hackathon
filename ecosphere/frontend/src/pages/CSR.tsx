@@ -1,6 +1,8 @@
 import { useState, useMemo } from 'react';
-import { Search, Calendar, MapPin, Users, Clock, ArrowRight, Handshake } from 'lucide-react';
-import { csrActivities } from '@/mock/csr';
+import { Search, Calendar, MapPin, Users, Clock, ArrowRight, Handshake, CheckCircle2 } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useAppState } from '@/contexts/AppStateContext';
+import { useToast } from '@/contexts/ToastContext';
 
 const statusConfig = {
   upcoming: { color: 'bg-blue-50 text-blue-700 border border-blue-200', label: 'Upcoming' },
@@ -15,9 +17,20 @@ const categoryConfig = {
   health: { color: 'bg-red-50 text-red-600', label: 'Health' },
 };
 
+const CSR_POINTS = 50;
+
 export default function CSRPage() {
+  const { user, updatePoints } = useAuth();
+  const {
+    csrActivities, registeredCSR, csrAttendance,
+    registerCSR, markAttendance,
+    addNotification, addActivity, ownedBadges, setOwnedBadges,
+  } = useAppState();
+  const { toast } = useToast();
+
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [attendedActivities, setAttendedActivities] = useState<number[]>([]);
 
   const filtered = useMemo(() => {
     return csrActivities.filter((a) => {
@@ -25,13 +38,61 @@ export default function CSRPage() {
       const matchStatus = statusFilter === 'all' || a.status === statusFilter;
       return matchSearch && matchStatus;
     });
-  }, [search, statusFilter]);
+  }, [search, statusFilter, csrActivities]);
+
+  const handleRegister = (activityId: number, activityName: string) => {
+    if (!user) return;
+    registerCSR(activityId, user.id);
+    toast('Registered Successfully', 'success');
+    addNotification({
+      type: 'update',
+      title: 'CSR Registration',
+      message: `You registered for ${activityName}`,
+      time: 'Just now',
+      icon: '🤝',
+    });
+    addActivity({
+      time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+      employee: user.name,
+      employeeAvatar: user.initials,
+      action: 'registered for',
+      target: activityName,
+      icon: '🤝',
+    });
+  };
+
+  const handleMarkAttendance = (activityId: number, activityName: string) => {
+    if (!user) return;
+    markAttendance(activityId, user.id);
+    setAttendedActivities((prev) => [...prev, activityId]);
+    updatePoints(CSR_POINTS);
+    toast(`Attendance marked! +${CSR_POINTS} ESG Points awarded`, 'success');
+    addNotification({
+      type: 'update',
+      title: 'Attendance Marked',
+      message: `Attendance marked for ${activityName}. +${CSR_POINTS} ESG Points!`,
+      time: 'Just now',
+      icon: '✅',
+    });
+    addActivity({
+      time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+      employee: user.name,
+      employeeAvatar: user.initials,
+      action: 'attended',
+      target: activityName,
+      icon: '✅',
+    });
+  };
+
+  const isCEO = user?.role === 'ceo';
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="esg-page-title">CSR Activities</h1>
-        <p className="text-sm text-gray-500 mt-1">Corporate social responsibility events and volunteer opportunities</p>
+      <div className="flex items-start justify-between">
+        <div>
+          <h1 className="esg-page-title">CSR Activities</h1>
+          <p className="text-sm text-gray-500 mt-1">Corporate social responsibility events and volunteer opportunities</p>
+        </div>
       </div>
 
       <div className="flex flex-col sm:flex-row gap-3">
@@ -51,8 +112,12 @@ export default function CSRPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {filtered.map((activity) => {
-          const seatsLeft = activity.seats - activity.volunteers;
           const seatsPercent = Math.round((activity.volunteers / activity.seats) * 100);
+          const seatsLeft = activity.seats - activity.volunteers;
+          const isRegistered = registeredCSR.includes(activity.id);
+          const isAttended = attendedActivities.includes(activity.id);
+          const isUpcomingOrOngoing = activity.status === 'upcoming' || activity.status === 'ongoing';
+
           return (
             <div key={activity.id} className="esg-card overflow-hidden hover:shadow-lg transition-all duration-300">
               <div className="h-28 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center text-4xl relative">
@@ -102,11 +167,34 @@ export default function CSRPage() {
 
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-gray-500">by {activity.organizer}</span>
-                  {activity.status !== 'completed' ? (
-                    <button className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-medium rounded-xl transition-colors flex items-center gap-1.5">
+
+                  {!isCEO && isUpcomingOrOngoing && !isRegistered && (
+                    <button onClick={() => handleRegister(activity.id, activity.name)}
+                      className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-medium rounded-xl transition-colors flex items-center gap-1.5">
                       Register <ArrowRight className="w-3.5 h-3.5" />
                     </button>
-                  ) : (
+                  )}
+
+                  {isRegistered && !isAttended && activity.status !== 'completed' && (
+                    <span className="px-3 py-1.5 bg-amber-50 text-amber-700 text-xs font-medium rounded-xl border border-amber-200">
+                      Attendance: Pending
+                    </span>
+                  )}
+
+                  {isRegistered && !isAttended && activity.status === 'ongoing' && (
+                    <button onClick={() => handleMarkAttendance(activity.id, activity.name)}
+                      className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-xs font-medium rounded-xl transition-colors flex items-center gap-1.5">
+                      Mark Attended
+                    </button>
+                  )}
+
+                  {isAttended && (
+                    <span className="px-3 py-1.5 bg-emerald-50 text-emerald-700 text-xs font-medium rounded-xl border border-emerald-200 flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3" /> +{CSR_POINTS} Points
+                    </span>
+                  )}
+
+                  {activity.status === 'completed' && !isAttended && (
                     <span className="px-3 py-1.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-xl">Completed</span>
                   )}
                 </div>
