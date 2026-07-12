@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_esg_csr_activity_tree" model="ir.ui.view">
+        <field name="name">esg.csr.activity.tree</field>
+        <field name="model">esg.csr.activity</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="activity_type"/>
+                <field name="scheduled_date"/>
+                <field name="location"/>
+                <field name="state"/>
+                <field name="organizer_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_csr_activity_form" model="ir.ui.view">
+        <field name="name">esg.csr.activity.form</field>
+        <field name="model">esg.csr.activity</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Activity name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="activity_type"/>
+                            <field name="location"/>
+                            <field name="organizer_id"/>
+                        </group>
+                        <group>
+                            <field name="scheduled_date"/>
+                            <field name="max_participants"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="description" string="Description">
+                            <field name="description" placeholder="Describe the activity, agenda, and requirements..."/>
+                        </page>
+                        <page name="participants" string="Participants">
+                            <field name="participation_ids">
+                                <tree>
+                                    <field name="employee_id"/>
+                                    <field name="hours_contributed"/>
+                                    <field name="attended"/>
+                                    <field name="feedback"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_csr_activity_search" model="ir.ui.view">
+        <field name="name">esg.csr.activity.search</field>
+        <field name="model">esg.csr.activity</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="organizer_id"/>
+                <field name="location"/>
+                <filter name="filter_draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="filter_confirmed" string="Confirmed" domain="[('state','=','confirmed')]"/>
+                <filter name="filter_completed" string="Completed" domain="[('state','=','completed')]"/>
+                <filter name="filter_upcoming" string="Upcoming" domain="[('scheduled_date','&gt;=',context_today()),('state','not in',('completed','cancelled'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_type" string="Type" context="{'group_by':'activity_type'}"/>
+                    <filter name="group_state" string="State" context="{'group_by':'state'}"/>
+                    <filter name="group_date" string="Scheduled Date" context="{'group_by':'scheduled_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

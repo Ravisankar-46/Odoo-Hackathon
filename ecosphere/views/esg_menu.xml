@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Window Actions -->
+    <record id="action_esg_goal" model="ir.actions.act_window">
+        <field name="name">ESG Goals</field>
+        <field name="res_model">esg.goal</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p>Define and track sustainability goals across Environmental, Social, and Governance pillars.</p>
+        </field>
+    </record>
+
+    <record id="action_esg_challenge" model="ir.actions.act_window">
+        <field name="name">Challenges</field>
+        <field name="res_model">esg.challenge</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p>Create and manage employee sustainability challenges to drive engagement and behavioural change.</p>
+        </field>
+    </record>
+
+    <record id="action_esg_csr_activity" model="ir.actions.act_window">
+        <field name="name">CSR Activities</field>
+        <field name="res_model">esg.csr.activity</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p>Plan and manage Corporate Social Responsibility events and track employee participation.</p>
+        </field>
+    </record>
+
+    <record id="action_esg_policy" model="ir.actions.act_window">
+        <field name="name">Policies</field>
+        <field name="res_model">esg.policy</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p>Create and manage governance policies with mandatory acknowledgement tracking.</p>
+        </field>
+    </record>
+
+    <record id="action_esg_badge" model="ir.actions.act_window">
+        <field name="name">Badges</field>
+        <field name="res_model">esg.badge</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p>Design achievement badges and configure auto-award rules for employee recognition.</p>
+        </field>
+    </record>
+
+    <record id="action_esg_reward" model="ir.actions.act_window">
+        <field name="name">Rewards</field>
+        <field name="res_model">esg.reward</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p>Manage the reward catalogue that employees can redeem using their ESG points.</p>
+        </field>
+    </record>
+
+    <!-- Menu Items -->
+    <menuitem id="menu_ecosphere_root"
+              name="EcoSphere ESG"
+              sequence="10"
+              web_icon="ecosphere,static/description/icon.png"/>
+
+    <menuitem id="menu_ecosphere_dashboard"
+              name="Dashboard"
+              parent="menu_ecosphere_root"
+              sequence="10"
+              action="action_esg_goal"/>
+
+    <menuitem id="menu_ecosphere_goals"
+              name="ESG Goals"
+              parent="menu_ecosphere_root"
+              sequence="20"
+              action="action_esg_goal"/>
+
+    <menuitem id="menu_ecosphere_challenges"
+              name="Challenges"
+              parent="menu_ecosphere_root"
+              sequence="30"
+              action="action_esg_challenge"/>
+
+    <menuitem id="menu_ecosphere_csr_activities"
+              name="CSR Activities"
+              parent="menu_ecosphere_root"
+              sequence="40"
+              action="action_esg_csr_activity"/>
+
+    <menuitem id="menu_ecosphere_policies"
+              name="Policies"
+              parent="menu_ecosphere_root"
+              sequence="50"
+              action="action_esg_policy"/>
+
+    <menuitem id="menu_ecosphere_badges"
+              name="Badges"
+              parent="menu_ecosphere_root"
+              sequence="60"
+              action="action_esg_badge"/>
+
+    <menuitem id="menu_ecosphere_rewards"
+              name="Rewards"
+              parent="menu_ecosphere_root"
+              sequence="70"
+              action="action_esg_reward"/>
+
+    <menuitem id="menu_ecosphere_configuration"
+              name="Configuration"
+              parent="menu_ecosphere_root"
+              sequence="100"/>
+</odoo>

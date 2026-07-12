@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_esg_goal_tree" model="ir.ui.view">
+        <field name="name">esg.goal.tree</field>
+        <field name="model">esg.goal</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="goal_type"/>
+                <field name="target_value"/>
+                <field name="current_value"/>
+                <field name="unit" optional="show"/>
+                <field name="deadline"/>
+                <field name="state"/>
+                <field name="assigned_to"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_goal_form" model="ir.ui.view">
+        <field name="name">esg.goal.form</field>
+        <field name="model">esg.goal</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Goal name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="goal_type"/>
+                            <field name="parent_id"/>
+                            <field name="assigned_to"/>
+                            <field name="department_id"/>
+                        </group>
+                        <group>
+                            <field name="target_value"/>
+                            <field name="current_value"/>
+                            <field name="unit"/>
+                            <field name="deadline"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="description" string="Description">
+                            <field name="description" placeholder="Describe the goal, scope, and methodology..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_goal_search" model="ir.ui.view">
+        <field name="name">esg.goal.search</field>
+        <field name="model">esg.goal</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="assigned_to"/>
+                <field name="department_id"/>
+                <filter name="filter_environmental" string="Environmental" domain="[('goal_type','=','environmental')]"/>
+                <filter name="filter_social" string="Social" domain="[('goal_type','=','social')]"/>
+                <filter name="filter_governance" string="Governance" domain="[('goal_type','=','governance')]"/>
+                <separator/>
+                <filter name="filter_draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="filter_in_progress" string="In Progress" domain="[('state','=','in_progress')]"/>
+                <filter name="filter_achieved" string="Achieved" domain="[('state','=','achieved')]"/>
+                <separator/>
+                <filter name="filter_overdue" string="Overdue" domain="[('deadline','&lt;',context_today()),('state','not in',('achieved','missed'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_goal_type" string="Goal Type" context="{'group_by':'goal_type'}"/>
+                    <filter name="group_state" string="State" context="{'group_by':'state'}"/>
+                    <filter name="group_assigned" string="Assigned To" context="{'group_by':'assigned_to'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by':'department_id'}"/>
+                    <filter name="group_deadline" string="Deadline" context="{'group_by':'deadline'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

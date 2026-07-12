@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Employee Record Rules — self-only access to owned data -->
+        <record id="rule_esg_challenge_participation_employee" model="ir.rule">
+            <field name="name">Challenge Participation: self-only (employee)</field>
+            <field name="model_id" ref="model_esg_challenge_participation"/>
+            <field name="groups" eval="[(4, ref('group_esg_employee'))]"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_esg_csr_participation_employee" model="ir.rule">
+            <field name="name">CSR Participation: self-only (employee)</field>
+            <field name="model_id" ref="model_esg_csr_participation"/>
+            <field name="groups" eval="[(4, ref('group_esg_employee'))]"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_esg_reward_redemption_employee" model="ir.rule">
+            <field name="name">Reward Redemption: self-only (employee)</field>
+            <field name="model_id" ref="model_esg_reward_redemption"/>
+            <field name="groups" eval="[(4, ref('group_esg_employee'))]"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_esg_point_transaction_employee" model="ir.rule">
+            <field name="name">Point Transaction: self-only (employee)</field>
+            <field name="model_id" ref="model_esg_point_transaction"/>
+            <field name="groups" eval="[(4, ref('group_esg_employee'))]"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_esg_carbon_record_employee" model="ir.rule">
+            <field name="name">Carbon Record: self-only (employee)</field>
+            <field name="model_id" ref="model_esg_carbon_record"/>
+            <field name="groups" eval="[(4, ref('group_esg_employee'))]"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_esg_policy_acknowledgement_employee" model="ir.rule">
+            <field name="name">Policy Acknowledgement: self-only (employee)</field>
+            <field name="model_id" ref="model_esg_policy_acknowledgement"/>
+            <field name="groups" eval="[(4, ref('group_esg_employee'))]"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_esg_badge_assignment_employee" model="ir.rule">
+            <field name="name">Badge Assignment: self-only (employee)</field>
+            <field name="model_id" ref="model_esg_badge_assignment"/>
+            <field name="groups" eval="[(4, ref('group_esg_employee'))]"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_esg_notification_employee" model="ir.rule">
+            <field name="name">Notification: self-only (employee)</field>
+            <field name="model_id" ref="model_esg_notification"/>
+            <field name="groups" eval="[(4, ref('group_esg_employee'))]"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+    </data>
+</odoo>

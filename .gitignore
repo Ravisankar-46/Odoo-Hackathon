@@ -1,0 +1,30 @@
+# Python virtual environment
+odoo18-env/
+
+# Odoo source
+odoo18/
+
+# PostgreSQL data
+postgresql/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+
+# Python cache
+.pytest_cache/
