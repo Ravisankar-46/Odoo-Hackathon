@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="module_category_ecosphere" model="ir.module.category">
+            <field name="name">EcoSphere ESG</field>
+            <field name="description">Enterprise ESG Operating System</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <record id="group_esg_employee" model="res.groups">
+            <field name="name">Employee</field>
+            <field name="category_id" ref="module_category_ecosphere"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">ESG Employee — can view challenges, participate in CSR activities, view badges and rewards, and acknowledge policies.</field>
+        </record>
+
+        <record id="group_esg_manager" model="res.groups">
+            <field name="name">Manager</field>
+            <field name="category_id" ref="module_category_ecosphere"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">ESG Manager — can manage challenges, CSR activities, policies, audits, and approve participations.</field>
+        </record>
+
+        <record id="group_esg_admin" model="res.groups">
+            <field name="name">Administrator</field>
+            <field name="category_id" ref="module_category_ecosphere"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">ESG Administrator — full access to all ESG modules including configuration.</field>
+            <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+        </record>
+    </data>
+</odoo>
