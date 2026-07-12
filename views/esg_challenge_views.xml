@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_esg_challenge_tree" model="ir.ui.view">
+        <field name="name">esg.challenge.tree</field>
+        <field name="model">esg.challenge</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="challenge_type"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="state"/>
+                <field name="scoring_method" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_challenge_form" model="ir.ui.view">
+        <field name="name">esg.challenge.form</field>
+        <field name="model">esg.challenge</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Challenge name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="challenge_type"/>
+                            <field name="scoring_method"/>
+                            <field name="goal_value"/>
+                        </group>
+                        <group>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="description" string="Description">
+                            <field name="description" placeholder="Describe the challenge, rules, and instructions..."/>
+                        </page>
+                        <page name="participants" string="Participants">
+                            <field name="participation_ids">
+                                <tree>
+                                    <field name="employee_id"/>
+                                    <field name="progress_value"/>
+                                    <field name="completed"/>
+                                    <field name="join_date"/>
+                                    <field name="completion_date"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_challenge_search" model="ir.ui.view">
+        <field name="name">esg.challenge.search</field>
+        <field name="model">esg.challenge</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="filter_draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="filter_active" string="Active" domain="[('state','=','active')]"/>
+                <filter name="filter_completed" string="Completed" domain="[('state','=','completed')]"/>
+                <separator/>
+                <filter name="filter_manual" string="Manual Scoring" domain="[('scoring_method','=','manual')]"/>
+                <filter name="filter_automated" string="Automated" domain="[('scoring_method','=','automated')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_type" string="Type" context="{'group_by':'challenge_type'}"/>
+                    <filter name="group_state" string="State" context="{'group_by':'state'}"/>
+                    <filter name="group_start" string="Start Date" context="{'group_by':'start_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

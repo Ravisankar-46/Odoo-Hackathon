@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_esg_reward_tree" model="ir.ui.view">
+        <field name="name">esg.reward.tree</field>
+        <field name="model">esg.reward</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="reward_type"/>
+                <field name="points_required"/>
+                <field name="stock_qty"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_reward_form" model="ir.ui.view">
+        <field name="name">esg.reward.form</field>
+        <field name="model">esg.reward</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Reward name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="reward_type"/>
+                            <field name="points_required"/>
+                            <field name="stock_qty"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="image" widget="image"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="description" string="Description">
+                            <field name="description" placeholder="Describe the reward, terms, and conditions..."/>
+                        </page>
+                        <page name="redemptions" string="Redemptions">
+                            <field name="redemption_ids">
+                                <tree>
+                                    <field name="employee_id"/>
+                                    <field name="points_spent"/>
+                                    <field name="redemption_date"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_reward_search" model="ir.ui.view">
+        <field name="name">esg.reward.search</field>
+        <field name="model">esg.reward</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="filter_active" string="Active" domain="[('active','=',True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_type" string="Type" context="{'group_by':'reward_type'}"/>
+                    <filter name="group_points" string="Points Required" context="{'group_by':'points_required'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>
