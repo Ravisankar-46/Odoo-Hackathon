@@ -16,6 +16,8 @@
         "security/esg_security_groups.xml",
         "security/ir.model.access.csv",
         "security/esg_security_rules.xml",
+        "views/esg_views.xml",
+        "views/esg_menus.xml",
     ],
     "demo": [],
     "application": True,

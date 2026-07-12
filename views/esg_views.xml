@@ -1,0 +1,1184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ESG Goal Views -->
+    <record id="view_esg_goal_tree" model="ir.ui.view">
+        <field name="name">esg.goal.tree</field>
+        <field name="model">esg.goal</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="goal_type"/>
+                <field name="target_value"/>
+                <field name="current_value"/>
+                <field name="unit" optional="show"/>
+                <field name="deadline"/>
+                <field name="state"/>
+                <field name="assigned_to"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_goal_form" model="ir.ui.view">
+        <field name="name">esg.goal.form</field>
+        <field name="model">esg.goal</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Goal name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="goal_type"/>
+                            <field name="parent_id"/>
+                            <field name="assigned_to"/>
+                            <field name="department_id"/>
+                        </group>
+                        <group>
+                            <field name="target_value"/>
+                            <field name="current_value"/>
+                            <field name="unit"/>
+                            <field name="deadline"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="description" string="Description">
+                            <field name="description" placeholder="Describe the goal, scope, and methodology..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_goal_search" model="ir.ui.view">
+        <field name="name">esg.goal.search</field>
+        <field name="model">esg.goal</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="assigned_to"/>
+                <field name="department_id"/>
+                <filter name="filter_environmental" string="Environmental" domain="[('goal_type','=','environmental')]"/>
+                <filter name="filter_social" string="Social" domain="[('goal_type','=','social')]"/>
+                <filter name="filter_governance" string="Governance" domain="[('goal_type','=','governance')]"/>
+                <separator/>
+                <filter name="filter_draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="filter_in_progress" string="In Progress" domain="[('state','=','in_progress')]"/>
+                <filter name="filter_achieved" string="Achieved" domain="[('state','=','achieved')]"/>
+                <separator/>
+                <filter name="filter_overdue" string="Overdue" domain="[('deadline','&lt;',context_today()),('state','not in',('achieved','missed'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_goal_type" string="Goal Type" context="{'group_by':'goal_type'}"/>
+                    <filter name="group_state" string="State" context="{'group_by':'state'}"/>
+                    <filter name="group_assigned" string="Assigned To" context="{'group_by':'assigned_to'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by':'department_id'}"/>
+                    <filter name="group_deadline" string="Deadline" context="{'group_by':'deadline'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ESG Challenge Views -->
+    <record id="view_esg_challenge_tree" model="ir.ui.view">
+        <field name="name">esg.challenge.tree</field>
+        <field name="model">esg.challenge</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="challenge_type"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="state"/>
+                <field name="scoring_method" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_challenge_form" model="ir.ui.view">
+        <field name="name">esg.challenge.form</field>
+        <field name="model">esg.challenge</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Challenge name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="challenge_type"/>
+                            <field name="scoring_method"/>
+                            <field name="goal_value"/>
+                        </group>
+                        <group>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="description" string="Description">
+                            <field name="description" placeholder="Describe the challenge, rules, and instructions..."/>
+                        </page>
+                        <page name="participants" string="Participants">
+                            <field name="participation_ids">
+                                <tree>
+                                    <field name="employee_id"/>
+                                    <field name="progress_value"/>
+                                    <field name="completed"/>
+                                    <field name="join_date"/>
+                                    <field name="completion_date"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_challenge_search" model="ir.ui.view">
+        <field name="name">esg.challenge.search</field>
+        <field name="model">esg.challenge</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="filter_draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="filter_active" string="Active" domain="[('state','=','active')]"/>
+                <filter name="filter_completed" string="Completed" domain="[('state','=','completed')]"/>
+                <separator/>
+                <filter name="filter_manual" string="Manual Scoring" domain="[('scoring_method','=','manual')]"/>
+                <filter name="filter_automated" string="Automated" domain="[('scoring_method','=','automated')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_type" string="Type" context="{'group_by':'challenge_type'}"/>
+                    <filter name="group_state" string="State" context="{'group_by':'state'}"/>
+                    <filter name="group_start" string="Start Date" context="{'group_by':'start_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- CSR Activity Views -->
+    <record id="view_esg_csr_activity_tree" model="ir.ui.view">
+        <field name="name">esg.csr.activity.tree</field>
+        <field name="model">esg.csr.activity</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="activity_type"/>
+                <field name="scheduled_date"/>
+                <field name="location"/>
+                <field name="state"/>
+                <field name="organizer_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_csr_activity_form" model="ir.ui.view">
+        <field name="name">esg.csr.activity.form</field>
+        <field name="model">esg.csr.activity</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Activity name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="activity_type"/>
+                            <field name="location"/>
+                            <field name="organizer_id"/>
+                        </group>
+                        <group>
+                            <field name="scheduled_date"/>
+                            <field name="max_participants"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="description" string="Description">
+                            <field name="description" placeholder="Describe the activity, agenda, and requirements..."/>
+                        </page>
+                        <page name="participants" string="Participants">
+                            <field name="participation_ids">
+                                <tree>
+                                    <field name="employee_id"/>
+                                    <field name="hours_contributed"/>
+                                    <field name="attended"/>
+                                    <field name="feedback"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_csr_activity_search" model="ir.ui.view">
+        <field name="name">esg.csr.activity.search</field>
+        <field name="model">esg.csr.activity</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="organizer_id"/>
+                <field name="location"/>
+                <filter name="filter_draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="filter_confirmed" string="Confirmed" domain="[('state','=','confirmed')]"/>
+                <filter name="filter_completed" string="Completed" domain="[('state','=','completed')]"/>
+                <filter name="filter_upcoming" string="Upcoming" domain="[('scheduled_date','>=',context_today()),('state','not in',('completed','cancelled'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_type" string="Type" context="{'group_by':'activity_type'}"/>
+                    <filter name="group_state" string="State" context="{'group_by':'state'}"/>
+                    <filter name="group_date" string="Scheduled Date" context="{'group_by':'scheduled_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Policy Views -->
+    <record id="view_esg_policy_tree" model="ir.ui.view">
+        <field name="name">esg.policy.tree</field>
+        <field name="model">esg.policy</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="policy_type"/>
+                <field name="version"/>
+                <field name="effective_date"/>
+                <field name="mandatory"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_policy_form" model="ir.ui.view">
+        <field name="name">esg.policy.form</field>
+        <field name="model">esg.policy</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Policy name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="policy_type"/>
+                            <field name="version"/>
+                            <field name="mandatory"/>
+                            <field name="department_id"/>
+                        </group>
+                        <group>
+                            <field name="effective_date"/>
+                            <field name="document_filename" invisible="1"/>
+                            <field name="document" filename="document_filename"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="description" string="Description">
+                            <field name="description" placeholder="Policy text or summary..."/>
+                        </page>
+                        <page name="acknowledgements" string="Acknowledgements">
+                            <field name="acknowledgement_ids">
+                                <tree>
+                                    <field name="employee_id"/>
+                                    <field name="acknowledged_date"/>
+                                    <field name="expires_date"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_policy_search" model="ir.ui.view">
+        <field name="name">esg.policy.search</field>
+        <field name="model">esg.policy</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="department_id"/>
+                <filter name="filter_active" string="Active" domain="[('state','=','active')]"/>
+                <filter name="filter_draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="filter_mandatory" string="Mandatory" domain="[('mandatory','=',True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_type" string="Type" context="{'group_by':'policy_type'}"/>
+                    <filter name="group_state" string="State" context="{'group_by':'state'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by':'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Badge Views -->
+    <record id="view_esg_badge_tree" model="ir.ui.view">
+        <field name="name">esg.badge.tree</field>
+        <field name="model">esg.badge</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="badge_type"/>
+                <field name="level"/>
+                <field name="auto_award"/>
+                <field name="challenge_id" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_badge_form" model="ir.ui.view">
+        <field name="name">esg.badge.form</field>
+        <field name="model">esg.badge</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Badge name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="badge_type"/>
+                            <field name="level"/>
+                            <field name="auto_award"/>
+                            <field name="challenge_id"/>
+                        </group>
+                        <group>
+                            <field name="image" widget="image"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="description" string="Description">
+                            <field name="description" placeholder="Describe what this badge represents..."/>
+                        </page>
+                        <page name="criteria" string="Award Criteria">
+                            <field name="criteria"/>
+                        </page>
+                        <page name="assignments" string="Assignments">
+                            <field name="assignment_ids">
+                                <tree>
+                                    <field name="employee_id"/>
+                                    <field name="awarded_date"/>
+                                    <field name="awarded_by"/>
+                                    <field name="reason"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_badge_search" model="ir.ui.view">
+        <field name="name">esg.badge.search</field>
+        <field name="model">esg.badge</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="filter_auto_award" string="Auto Award" domain="[('auto_award','=',True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_type" string="Type" context="{'group_by':'badge_type'}"/>
+                    <filter name="group_level" string="Level" context="{'group_by':'level'}"/>
+                    <filter name="group_challenge" string="Linked Challenge" context="{'group_by':'challenge_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Reward Views -->
+    <record id="view_esg_reward_tree" model="ir.ui.view">
+        <field name="name">esg.reward.tree</field>
+        <field name="model">esg.reward</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="reward_type"/>
+                <field name="points_required"/>
+                <field name="stock_qty"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_reward_form" model="ir.ui.view">
+        <field name="name">esg.reward.form</field>
+        <field name="model">esg.reward</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Reward name"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="reward_type"/>
+                            <field name="points_required"/>
+                            <field name="stock_qty"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="image" widget="image"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="description" string="Description">
+                            <field name="description" placeholder="Describe the reward, terms, and conditions..."/>
+                        </page>
+                        <page name="redemptions" string="Redemptions">
+                            <field name="redemption_ids">
+                                <tree>
+                                    <field name="employee_id"/>
+                                    <field name="points_spent"/>
+                                    <field name="redemption_date"/>
+                                    <field name="state"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_reward_search" model="ir.ui.view">
+        <field name="name">esg.reward.search</field>
+        <field name="model">esg.reward</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="filter_active" string="Active" domain="[('active','=',True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_type" string="Type" context="{'group_by':'reward_type'}"/>
+                    <filter name="group_points" string="Points Required" context="{'group_by':'points_required'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Carbon Record Views -->
+    <record id="view_esg_carbon_record_tree" model="ir.ui.view">
+        <field name="name">esg.carbon.record.tree</field>
+        <field name="model">esg.carbon.record</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="record_date"/>
+                <field name="source_type"/>
+                <field name="quantity"/>
+                <field name="uom_id" optional="show"/>
+                <field name="carbon_footprint" sum="Total"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_carbon_record_form" model="ir.ui.view">
+        <field name="name">esg.carbon.record.form</field>
+        <field name="model">esg.carbon.record</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="record_date"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="source_type"/>
+                            <field name="employee_id"/>
+                            <field name="department_id" widget="many2one"/>
+                        </group>
+                        <group>
+                            <field name="quantity"/>
+                            <field name="uom_id"/>
+                            <field name="carbon_factor"/>
+                            <field name="carbon_footprint" readonly="1" widget="monetary"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Additional notes..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_carbon_record_search" model="ir.ui.view">
+        <field name="name">esg.carbon.record.search</field>
+        <field name="model">esg.carbon.record</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <filter name="filter_electricity" string="Electricity" domain="[('source_type','=','electricity')]"/>
+                <filter name="filter_fuel" string="Fuel" domain="[('source_type','=','fuel')]"/>
+                <filter name="filter_waste" string="Waste" domain="[('source_type','=','waste')]"/>
+                <filter name="filter_travel" string="Travel" domain="[('source_type','=','travel')]"/>
+                <separator/>
+                <filter name="filter_this_month" string="This Month" domain="[('record_date','>=',context_today().strftime('%%Y-%%m-01'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_source" string="Source" context="{'group_by':'source_type'}"/>
+                    <filter name="group_date" string="Record Date" context="{'group_by':'record_date'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by':'employee_id'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by':'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Challenge Participation Views -->
+    <record id="view_esg_challenge_participation_tree" model="ir.ui.view">
+        <field name="name">esg.challenge.participation.tree</field>
+        <field name="model">esg.challenge.participation</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="challenge_id"/>
+                <field name="employee_id"/>
+                <field name="progress_value"/>
+                <field name="completed"/>
+                <field name="join_date"/>
+                <field name="completion_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_challenge_participation_form" model="ir.ui.view">
+        <field name="name">esg.challenge.participation.form</field>
+        <field name="model">esg.challenge.participation</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="challenge_id"/>
+                            <field name="employee_id"/>
+                        </group>
+                        <group>
+                            <field name="progress_value"/>
+                            <field name="completed"/>
+                        </group>
+                        <group>
+                            <field name="join_date"/>
+                            <field name="completion_date"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_challenge_participation_search" model="ir.ui.view">
+        <field name="name">esg.challenge.participation.search</field>
+        <field name="model">esg.challenge.participation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="challenge_id"/>
+                <filter name="filter_completed" string="Completed" domain="[('completed','=',True)]"/>
+                <filter name="filter_incomplete" string="Incomplete" domain="[('completed','=',False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_challenge" string="Challenge" context="{'group_by':'challenge_id'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by':'employee_id'}"/>
+                    <filter name="group_join" string="Join Date" context="{'group_by':'join_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- CSR Participation Views -->
+    <record id="view_esg_csr_participation_tree" model="ir.ui.view">
+        <field name="name">esg.csr.participation.tree</field>
+        <field name="model">esg.csr.participation</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="activity_id"/>
+                <field name="employee_id"/>
+                <field name="hours_contributed"/>
+                <field name="attended"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_csr_participation_form" model="ir.ui.view">
+        <field name="name">esg.csr.participation.form</field>
+        <field name="model">esg.csr.participation</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="activity_id"/>
+                            <field name="employee_id"/>
+                        </group>
+                        <group>
+                            <field name="hours_contributed"/>
+                            <field name="attended"/>
+                        </group>
+                    </group>
+                    <field name="feedback" placeholder="Post-event feedback..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_csr_participation_search" model="ir.ui.view">
+        <field name="name">esg.csr.participation.search</field>
+        <field name="model">esg.csr.participation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="activity_id"/>
+                <filter name="filter_attended" string="Attended" domain="[('attended','=',True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_activity" string="Activity" context="{'group_by':'activity_id'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by':'employee_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Reward Redemption Views -->
+    <record id="view_esg_reward_redemption_tree" model="ir.ui.view">
+        <field name="name">esg.reward.redemption.tree</field>
+        <field name="model">esg.reward.redemption</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="reward_id"/>
+                <field name="employee_id"/>
+                <field name="points_spent"/>
+                <field name="redemption_date"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_reward_redemption_form" model="ir.ui.view">
+        <field name="name">esg.reward.redemption.form</field>
+        <field name="model">esg.reward.redemption</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="reward_id"/>
+                            <field name="employee_id"/>
+                        </group>
+                        <group>
+                            <field name="points_spent"/>
+                            <field name="redemption_date"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Delivery or processing notes..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_reward_redemption_search" model="ir.ui.view">
+        <field name="name">esg.reward.redemption.search</field>
+        <field name="model">esg.reward.redemption</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="reward_id"/>
+                <filter name="filter_draft" string="Draft" domain="[('state','=','draft')]"/>
+                <filter name="filter_approved" string="Approved" domain="[('state','=','approved')]"/>
+                <filter name="filter_delivered" string="Delivered" domain="[('state','=','delivered')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="State" context="{'group_by':'state'}"/>
+                    <filter name="group_reward" string="Reward" context="{'group_by':'reward_id'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by':'employee_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Badge Assignment Views -->
+    <record id="view_esg_badge_assignment_tree" model="ir.ui.view">
+        <field name="name">esg.badge.assignment.tree</field>
+        <field name="model">esg.badge.assignment</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="employee_id"/>
+                <field name="badge_id"/>
+                <field name="awarded_date"/>
+                <field name="awarded_by"/>
+                <field name="reason"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_badge_assignment_form" model="ir.ui.view">
+        <field name="name">esg.badge.assignment.form</field>
+        <field name="model">esg.badge.assignment</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="badge_id"/>
+                        </group>
+                        <group>
+                            <field name="awarded_date"/>
+                            <field name="awarded_by"/>
+                        </group>
+                    </group>
+                    <field name="reason" placeholder="Reason for awarding this badge..."/>
+                    <field name="source_reference"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_badge_assignment_search" model="ir.ui.view">
+        <field name="name">esg.badge.assignment.search</field>
+        <field name="model">esg.badge.assignment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="badge_id"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_badge" string="Badge" context="{'group_by':'badge_id'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by':'employee_id'}"/>
+                    <filter name="group_date" string="Award Date" context="{'group_by':'awarded_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Policy Acknowledgement Views -->
+    <record id="view_esg_policy_acknowledgement_tree" model="ir.ui.view">
+        <field name="name">esg.policy.acknowledgement.tree</field>
+        <field name="model">esg.policy.acknowledgement</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="policy_id"/>
+                <field name="employee_id"/>
+                <field name="acknowledged_date"/>
+                <field name="expires_date" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_policy_acknowledgement_form" model="ir.ui.view">
+        <field name="name">esg.policy.acknowledgement.form</field>
+        <field name="model">esg.policy.acknowledgement</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="policy_id"/>
+                            <field name="employee_id"/>
+                        </group>
+                        <group>
+                            <field name="acknowledged_date"/>
+                            <field name="expires_date"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_policy_acknowledgement_search" model="ir.ui.view">
+        <field name="name">esg.policy.acknowledgement.search</field>
+        <field name="model">esg.policy.acknowledgement</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="policy_id"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_policy" string="Policy" context="{'group_by':'policy_id'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by':'employee_id'}"/>
+                    <filter name="group_date" string="Acknowledged" context="{'group_by':'acknowledged_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Audit Views -->
+    <record id="view_esg_audit_tree" model="ir.ui.view">
+        <field name="name">esg.audit.tree</field>
+        <field name="model">esg.audit</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="audit_type"/>
+                <field name="audit_date"/>
+                <field name="auditor_id"/>
+                <field name="overall_score"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_audit_form" model="ir.ui.view">
+        <field name="name">esg.audit.form</field>
+        <field name="model">esg.audit</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Audit title"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="audit_type"/>
+                            <field name="auditor_id"/>
+                        </group>
+                        <group>
+                            <field name="audit_date"/>
+                            <field name="overall_score"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="scope" string="Scope">
+                            <field name="scope" placeholder="Describe the audit scope, objectives, and methodology..."/>
+                        </page>
+                        <page name="issues" string="Issues">
+                            <field name="issue_ids">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="severity"/>
+                                    <field name="state"/>
+                                    <field name="assigned_to"/>
+                                    <field name="target_date"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_audit_search" model="ir.ui.view">
+        <field name="name">esg.audit.search</field>
+        <field name="model">esg.audit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="auditor_id"/>
+                <filter name="filter_internal" string="Internal" domain="[('audit_type','=','internal')]"/>
+                <filter name="filter_external" string="External" domain="[('audit_type','=','external')]"/>
+                <filter name="filter_regulatory" string="Regulatory" domain="[('audit_type','=','regulatory')]"/>
+                <separator/>
+                <filter name="filter_planned" string="Planned" domain="[('state','=','planned')]"/>
+                <filter name="filter_in_progress" string="In Progress" domain="[('state','=','in_progress')]"/>
+                <filter name="filter_completed" string="Completed" domain="[('state','=','completed')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_type" string="Type" context="{'group_by':'audit_type'}"/>
+                    <filter name="group_state" string="State" context="{'group_by':'state'}"/>
+                    <filter name="group_date" string="Audit Date" context="{'group_by':'audit_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Compliance Issue Views -->
+    <record id="view_esg_compliance_issue_tree" model="ir.ui.view">
+        <field name="name">esg.compliance.issue.tree</field>
+        <field name="model">esg.compliance.issue</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="severity" decoration-danger="severity == 'critical'" decoration-warning="severity == 'high'"/>
+                <field name="state"/>
+                <field name="audit_id" optional="show"/>
+                <field name="assigned_to"/>
+                <field name="target_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_compliance_issue_form" model="ir.ui.view">
+        <field name="name">esg.compliance.issue.form</field>
+        <field name="model">esg.compliance.issue</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Issue title"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="severity"/>
+                            <field name="issue_type"/>
+                            <field name="audit_id"/>
+                        </group>
+                        <group>
+                            <field name="assigned_to"/>
+                            <field name="target_date"/>
+                            <field name="resolved_date"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Detailed description of the issue..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_compliance_issue_search" model="ir.ui.view">
+        <field name="name">esg.compliance.issue.search</field>
+        <field name="model">esg.compliance.issue</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="assigned_to"/>
+                <filter name="filter_critical" string="Critical" domain="[('severity','=','critical')]"/>
+                <filter name="filter_high" string="High" domain="[('severity','=','high')]"/>
+                <filter name="filter_open" string="Open" domain="[('state','=','open')]"/>
+                <filter name="filter_overdue" string="Overdue" domain="[('target_date','&lt;',context_today()),('state','not in',('resolved','closed'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_severity" string="Severity" context="{'group_by':'severity'}"/>
+                    <filter name="group_state" string="State" context="{'group_by':'state'}"/>
+                    <filter name="group_assigned" string="Assigned To" context="{'group_by':'assigned_to'}"/>
+                    <filter name="group_audit" string="Audit" context="{'group_by':'audit_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Department Score Views -->
+    <record id="view_esg_department_score_tree" model="ir.ui.view">
+        <field name="name">esg.department.score.tree</field>
+        <field name="model">esg.department.score</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="department_id"/>
+                <field name="score_date"/>
+                <field name="period"/>
+                <field name="environmental_score"/>
+                <field name="social_score"/>
+                <field name="governance_score"/>
+                <field name="overall_score" sum="Total"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_department_score_form" model="ir.ui.view">
+        <field name="name">esg.department.score.form</field>
+        <field name="model">esg.department.score</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="department_id"/>
+                            <field name="score_date"/>
+                            <field name="period"/>
+                        </group>
+                        <group>
+                            <field name="environmental_score"/>
+                            <field name="social_score"/>
+                            <field name="governance_score"/>
+                            <field name="overall_score" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_department_score_search" model="ir.ui.view">
+        <field name="name">esg.department.score.search</field>
+        <field name="model">esg.department.score</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="department_id"/>
+                <filter name="filter_monthly" string="Monthly" domain="[('period','=','monthly')]"/>
+                <filter name="filter_quarterly" string="Quarterly" domain="[('period','=','quarterly')]"/>
+                <filter name="filter_yearly" string="Yearly" domain="[('period','=','yearly')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_department" string="Department" context="{'group_by':'department_id'}"/>
+                    <filter name="group_period" string="Period" context="{'group_by':'period'}"/>
+                    <filter name="group_date" string="Score Date" context="{'group_by':'score_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Point Transaction Views -->
+    <record id="view_esg_point_transaction_tree" model="ir.ui.view">
+        <field name="name">esg.point.transaction.tree</field>
+        <field name="model">esg.point.transaction</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="employee_id"/>
+                <field name="source_type"/>
+                <field name="points" sum="Total"/>
+                <field name="transaction_date"/>
+                <field name="remarks" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_point_transaction_form" model="ir.ui.view">
+        <field name="name">esg.point.transaction.form</field>
+        <field name="model">esg.point.transaction</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="source_type"/>
+                            <field name="reference_id"/>
+                        </group>
+                        <group>
+                            <field name="points"/>
+                            <field name="transaction_date"/>
+                        </group>
+                    </group>
+                    <field name="remarks" placeholder="Transaction remarks..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_point_transaction_search" model="ir.ui.view">
+        <field name="name">esg.point.transaction.search</field>
+        <field name="model">esg.point.transaction</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <filter name="filter_challenge" string="Challenge" domain="[('source_type','=','challenge')]"/>
+                <filter name="filter_csr" string="CSR" domain="[('source_type','=','csr')]"/>
+                <filter name="filter_manual" string="Manual" domain="[('source_type','=','manual')]"/>
+                <filter name="filter_redemption" string="Reward Redemption" domain="[('source_type','=','reward_redemption')]"/>
+                <separator/>
+                <filter name="filter_earned" string="Earned" domain="[('points','>',0)]"/>
+                <filter name="filter_spent" string="Spent" domain="[('points','&lt;',0)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_source" string="Source Type" context="{'group_by':'source_type'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by':'employee_id'}"/>
+                    <filter name="group_date" string="Transaction Date" context="{'group_by':'transaction_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Notification Views -->
+    <record id="view_esg_notification_tree" model="ir.ui.view">
+        <field name="name">esg.notification.tree</field>
+        <field name="model">esg.notification</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="employee_id"/>
+                <field name="notification_type"/>
+                <field name="subject"/>
+                <field name="state"/>
+                <field name="scheduled_date"/>
+                <field name="sent_date" optional="show"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_esg_notification_form" model="ir.ui.view">
+        <field name="name">esg.notification.form</field>
+        <field name="model">esg.notification</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="notification_type"/>
+                        </group>
+                        <group>
+                            <field name="state"/>
+                            <field name="scheduled_date"/>
+                            <field name="sent_date"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="subject"/>
+                    </group>
+                    <field name="body" placeholder="Notification content..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_esg_notification_search" model="ir.ui.view">
+        <field name="name">esg.notification.search</field>
+        <field name="model">esg.notification</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="subject"/>
+                <filter name="filter_pending" string="Pending" domain="[('state','=','pending')]"/>
+                <filter name="filter_sent" string="Sent" domain="[('state','=','sent')]"/>
+                <filter name="filter_failed" string="Failed" domain="[('state','=','failed')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_type" string="Type" context="{'group_by':'notification_type'}"/>
+                    <filter name="group_state" string="State" context="{'group_by':'state'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by':'employee_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+</odoo>
