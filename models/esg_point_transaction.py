@@ -28,3 +28,13 @@ class ESGPointTransaction(models.Model):
         'res.company', string='Company',
         default=lambda self: self.env.company)
     remarks = fields.Text()
+
+    @api.model
+    def create_transaction(self, employee, source_type, points, reference=None, remarks=None):
+        return self.create({
+            'employee_id': employee.id if hasattr(employee, 'id') else employee,
+            'source_type': source_type,
+            'reference_id': reference,
+            'points': points,
+            'remarks': remarks or '',
+        })

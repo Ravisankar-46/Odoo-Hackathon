@@ -1,4 +1,5 @@
 from odoo import models, fields, api
+from odoo.exceptions import ValidationError
 
 
 class ESGCarbonRecord(models.Model):
@@ -21,6 +22,10 @@ class ESGCarbonRecord(models.Model):
     carbon_footprint = fields.Float(
         string='Carbon Footprint', compute='_compute_carbon_footprint',
         store=True, digits=(16, 2))
+    state = fields.Selection([
+        ('draft', 'Draft'),
+        ('confirmed', 'Confirmed'),
+    ], default='draft', required=True)
     employee_id = fields.Many2one('hr.employee', string='Employee')
     department_id = fields.Many2one(
         'hr.department', string='Department',
@@ -39,3 +44,15 @@ class ESGCarbonRecord(models.Model):
     def _compute_carbon_footprint(self):
         for record in self:
             record.carbon_footprint = record.quantity * (record.carbon_factor or 0.0)
+
+    @api.constrains('quantity')
+    def _check_quantity(self):
+        for rec in self:
+            if rec.quantity <= 0:
+                raise ValidationError('Quantity must be greater than zero.')
+
+    def action_confirm(self):
+        for rec in self:
+            if rec.state != 'draft':
+                raise ValidationError('Only draft records can be confirmed.')
+            rec.state = 'confirmed'

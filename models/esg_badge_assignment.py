@@ -1,4 +1,5 @@
 from odoo import models, fields, api
+from odoo.exceptions import ValidationError
 
 
 class ESGBadgeAssignment(models.Model):
@@ -29,3 +30,19 @@ class ESGBadgeAssignment(models.Model):
         ('unique_assignment', 'UNIQUE(employee_id, badge_id, awarded_date)',
          'This badge assignment already exists.'),
     ]
+
+    @api.model
+    def auto_assign(self, employee, badge, source_ref=None, reason=None):
+        existing = self.search_count([
+            ('employee_id', '=', employee.id if hasattr(employee, 'id') else employee),
+            ('badge_id', '=', badge.id if hasattr(badge, 'id') else badge),
+        ])
+        if existing:
+            return None
+        return self.create({
+            'employee_id': employee.id if hasattr(employee, 'id') else employee,
+            'badge_id': badge.id if hasattr(badge, 'id') else badge,
+            'awarded_by': self.env.user.id,
+            'reason': reason or 'Auto-assigned.',
+            'source_reference': source_ref,
+        })

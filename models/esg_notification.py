@@ -27,3 +27,12 @@ class ESGNotification(models.Model):
     company_id = fields.Many2one(
         'res.company', string='Company',
         default=lambda self: self.env.company)
+
+    @api.model
+    def create_notification(self, employee, subject, body=None, notif_type='in_app'):
+        return self.create({
+            'employee_id': employee.id if hasattr(employee, 'id') else employee,
+            'subject': subject,
+            'body': body or subject,
+            'notification_type': notif_type,
+        })
