@@ -1,68 +1,128 @@
-import { useEffect, useState } from 'react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { csr, type CSR } from '@/api/client'
-import { Calendar, MapPin, Users } from 'lucide-react'
+import { useState, useMemo } from 'react';
+import { Search, Calendar, MapPin, Users, Clock, ArrowRight, Handshake } from 'lucide-react';
+import { csrActivities } from '@/mock/csr';
+
+const statusConfig = {
+  upcoming: { color: 'bg-blue-50 text-blue-700 border border-blue-200', label: 'Upcoming' },
+  ongoing: { color: 'bg-emerald-50 text-emerald-700 border border-emerald-200', label: 'Ongoing' },
+  completed: { color: 'bg-gray-100 text-gray-600 border border-gray-200', label: 'Completed' },
+};
+
+const categoryConfig = {
+  community: { color: 'bg-pink-50 text-pink-600', label: 'Community' },
+  environment: { color: 'bg-emerald-50 text-emerald-600', label: 'Environment' },
+  education: { color: 'bg-blue-50 text-blue-600', label: 'Education' },
+  health: { color: 'bg-red-50 text-red-600', label: 'Health' },
+};
 
 export default function CSRPage() {
-  const [items, setItems] = useState<CSR[]>([])
-  const [loading, setLoading] = useState(true)
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
 
-  useEffect(() => {
-    csr.list().then(setItems).catch(() => {}).finally(() => setLoading(false))
-  }, [])
+  const filtered = useMemo(() => {
+    return csrActivities.filter((a) => {
+      const matchSearch = a.name.toLowerCase().includes(search.toLowerCase()) || a.location.toLowerCase().includes(search.toLowerCase());
+      const matchStatus = statusFilter === 'all' || a.status === statusFilter;
+      return matchSearch && matchStatus;
+    });
+  }, [search, statusFilter]);
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">CSR Activities</h1>
-          <p className="text-muted-foreground">Volunteer for CSR events and make a difference.</p>
-        </div>
-        <Button>New Activity</Button>
+      <div>
+        <h1 className="esg-page-title">CSR Activities</h1>
+        <p className="text-sm text-gray-500 mt-1">Corporate social responsibility events and volunteer opportunities</p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {items.map((a) => (
-          <Card key={a.id}>
-            <CardHeader className="flex flex-row items-start justify-between">
-              <CardTitle className="text-base">{a.name}</CardTitle>
-              <Badge variant={a.state === 'completed' ? 'outline' : a.state === 'confirmed' ? 'default' : 'secondary'}>
-                {a.state}
-              </Badge>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2 text-sm">
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <Calendar className="h-4 w-4" />
-                  <span>{new Date(a.scheduled_date).toLocaleDateString()}</span>
-                </div>
-                {a.location && (
-                  <div className="flex items-center gap-2 text-muted-foreground">
-                    <MapPin className="h-4 w-4" />
-                    <span>{a.location}</span>
-                  </div>
-                )}
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <Users className="h-4 w-4" />
-                  <span>{a.participation_count} participant{a.participation_count !== 1 ? 's' : ''}</span>
-                </div>
-                <div className="flex justify-between pt-2">
-                  <span className="text-muted-foreground">Points</span>
-                  <span className="font-medium">{a.points_reward} pts</span>
-                </div>
-                {a.state !== 'completed' && a.state !== 'cancelled' && (
-                  <Button size="sm" className="w-full mt-2">Register</Button>
-                )}
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-        {items.length === 0 && !loading && (
-          <p className="col-span-full text-center text-muted-foreground py-12">No CSR activities planned yet.</p>
-        )}
+      <div className="flex flex-col sm:flex-row gap-3">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <input type="text" placeholder="Search activities..." value={search} onChange={(e) => setSearch(e.target.value)} className="esg-search-input" />
+        </div>
+        <div className="flex gap-2 flex-wrap">
+          {(['all', 'upcoming', 'ongoing', 'completed'] as const).map((s) => (
+            <button key={s} onClick={() => setStatusFilter(s)}
+              className={statusFilter === s ? 'esg-filter-btn-active' : 'esg-filter-btn'}>
+              {s === 'all' ? 'All' : statusConfig[s].label}
+            </button>
+          ))}
+        </div>
       </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {filtered.map((activity) => {
+          const seatsLeft = activity.seats - activity.volunteers;
+          const seatsPercent = Math.round((activity.volunteers / activity.seats) * 100);
+          return (
+            <div key={activity.id} className="esg-card overflow-hidden hover:shadow-lg transition-all duration-300">
+              <div className="h-28 bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center text-4xl relative">
+                {activity.image}
+                <div className="absolute top-3 left-3 flex gap-1.5">
+                  <span className={`px-2 py-0.5 rounded-lg text-xs font-medium ${statusConfig[activity.status].color}`}>
+                    {statusConfig[activity.status].label}
+                  </span>
+                  <span className={`px-2 py-0.5 rounded-lg text-xs font-medium ${categoryConfig[activity.category].color}`}>
+                    {categoryConfig[activity.category].label}
+                  </span>
+                </div>
+              </div>
+              <div className="p-5">
+                <h3 className="text-base font-semibold text-gray-900 mb-1">{activity.name}</h3>
+                <p className="text-xs text-gray-500 line-clamp-2 mb-4">{activity.description}</p>
+
+                <div className="grid grid-cols-2 gap-3 mb-4">
+                  <div className="flex items-center gap-2 text-xs text-gray-600">
+                    <Calendar className="w-3.5 h-3.5 text-gray-400" />
+                    {new Date(activity.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-gray-600">
+                    <MapPin className="w-3.5 h-3.5 text-gray-400" />
+                    <span className="truncate">{activity.location}</span>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-gray-600">
+                    <Users className="w-3.5 h-3.5 text-gray-400" />
+                    {activity.volunteers}/{activity.seats} volunteers
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-gray-600">
+                    <Clock className="w-3.5 h-3.5 text-gray-400" />
+                    {activity.csrHours} CSR hours
+                  </div>
+                </div>
+
+                <div className="mb-4">
+                  <div className="flex items-center justify-between text-xs mb-1.5">
+                    <span className="text-gray-500">Seats filled</span>
+                    <span className="font-medium text-gray-700">{seatsPercent}%</span>
+                  </div>
+                  <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${seatsPercent}%` }} />
+                  </div>
+                  <p className="text-[11px] text-gray-400 mt-1">{seatsLeft} seats remaining</p>
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-gray-500">by {activity.organizer}</span>
+                  {activity.status !== 'completed' ? (
+                    <button className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-medium rounded-xl transition-colors flex items-center gap-1.5">
+                      Register <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  ) : (
+                    <span className="px-3 py-1.5 bg-gray-100 text-gray-500 text-xs font-medium rounded-xl">Completed</span>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {filtered.length === 0 && (
+        <div className="text-center py-12">
+          <Handshake className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+          <p className="text-gray-500 font-medium">No activities found</p>
+          <p className="text-sm text-gray-400">Try adjusting your search or filters</p>
+        </div>
+      )}
     </div>
-  )
+  );
 }

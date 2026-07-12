@@ -1,0 +1,47 @@
+export const dashboardData = {
+  kpi: {
+    totalEmployees: 428,
+    employeesParticipated: 386,
+    participationRate: 90,
+    carbonSaved: 18.7,
+    csrHours: 2940,
+    policiesAccepted: 97,
+    rewardsRedeemed: 142,
+    badgesEarned: 968,
+    totalESGPoints: 24680,
+    challengesCompleted: 87,
+  },
+  esgScore: {
+    overall: 84,
+    environmental: 88,
+    social: 82,
+    governance: 81,
+  },
+  monthlyTrend: [
+    { month: 'Jan', score: 72, carbon: 12.1, participation: 78 },
+    { month: 'Feb', score: 74, carbon: 13.4, participation: 80 },
+    { month: 'Mar', score: 76, carbon: 14.2, participation: 82 },
+    { month: 'Apr', score: 79, carbon: 15.8, participation: 85 },
+    { month: 'May', score: 81, carbon: 17.1, participation: 87 },
+    { month: 'Jun', score: 84, carbon: 18.7, participation: 90 },
+  ],
+  carbonTrend: [
+    { month: 'Jan', saved: 12.1, emitted: 28.3 },
+    { month: 'Feb', saved: 13.4, emitted: 26.8 },
+    { month: 'Mar', saved: 14.2, emitted: 25.1 },
+    { month: 'Apr', saved: 15.8, emitted: 24.5 },
+    { month: 'May', saved: 17.1, emitted: 23.2 },
+    { month: 'Jun', saved: 18.7, emitted: 22.0 },
+  ],
+  weeklyParticipation: [
+    { week: 'Week 1', employees: 280 },
+    { week: 'Week 2', employees: 312 },
+    { week: 'Week 3', employees: 345 },
+    { week: 'Week 4', employees: 386 },
+  ],
+  categoryBreakdown: [
+    { name: 'Environmental', value: 42, color: '#10b981' },
+    { name: 'Social', value: 31, color: '#3b82f6' },
+    { name: 'Governance', value: 27, color: '#8b5cf6' },
+  ],
+};

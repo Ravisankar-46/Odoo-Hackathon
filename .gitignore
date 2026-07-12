@@ -28,3 +28,9 @@ Thumbs.db
 
 # Python cache
 .pytest_cache/
+
+# Node
+node_modules/
+
+# Frontend build
+ecosphere/frontend/dist/
